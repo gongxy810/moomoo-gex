@@ -117,14 +117,10 @@ class SnapshotStore:
         return db
 
     def cleanup(self,db):
-        now=monotonic()
-        if now-self.last_cleanup<1800:return
-        cutoff=(datetime.now(timezone.utc)-timedelta(days=10)).isoformat(timespec='seconds')
-        for table in ('captures','price_bars'):
-            db.execute(f'DELETE FROM {table} WHERE at < ?',(cutoff,))
-        db.execute('DELETE FROM strike_samples WHERE at < ?',(int((datetime.now(timezone.utc)-timedelta(days=10)).timestamp()*1000),))
-        db.execute('DELETE FROM vex_samples WHERE at < ?',(int((datetime.now(timezone.utc)-timedelta(days=10)).timestamp()*1000),))
-        self.last_cleanup=now
+        # Retention deletes on the multi-GB archive can hold the writer lock
+        # for minutes and stop both price and options collectors. Keep archive
+        # maintenance off the synchronous live-ingestion transaction.
+        return
 
     def zero_gamma(self,symbol,expiries,asof,capture=None):
         cutoff=datetime.fromisoformat(asof.replace('Z','+00:00'))
