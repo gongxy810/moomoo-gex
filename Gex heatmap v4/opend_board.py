@@ -271,6 +271,11 @@ def main():
         parser.exit(1, f'Cannot start board on {LOOPBACK}:{args.web_port}: {error}\n'
                     'Close the existing board command window before starting the updated version.\n')
     with server:
+        # pandas loads native extension modules during SDK import. Complete it
+        # on the main thread before concurrent price/options workers can import
+        # it, otherwise a partial import can make the SDK call sys.exit().
+        import pandas
+        import moomoo
         feed = OpenDFeed(args.opend_port)
         manager=SnapshotManager(feed)
         server.RequestHandlerClass=partial(handler(feed, args.origin, args.web_port, manager), directory=str(args.web))
