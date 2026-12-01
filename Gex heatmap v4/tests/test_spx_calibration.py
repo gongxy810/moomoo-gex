@@ -14,7 +14,10 @@ class CalibrationTests(unittest.TestCase):
         r=calibration_reference(self.cells(),'2026-11-12T15:00:10+00:00',closes)
         self.assertTrue(r['available']);self.assertEqual(r['pairs'],3)
         self.assertEqual(r['expiry'],'2026-11-13');self.assertAlmostEqual(r['value'],7600)
-        self.assertFalse(calibration_reference(self.cells(spread=.41),'2026-11-12T15:00:10+00:00',closes)['available'])
+        wider=calibration_reference(self.cells(spread=.41),'2026-11-12T15:00:10+00:00',closes)
+        self.assertTrue(wider['available']);self.assertEqual(wider['maxSpread'],1.0)
+        self.assertIn('wider spreads',wider['quality'])
+        self.assertFalse(calibration_reference(self.cells(spread=1.01),'2026-11-12T15:00:10+00:00',closes)['available'])
         self.assertFalse(calibration_reference(self.cells(),'2026-11-12T15:02:00+00:00',closes)['available'])
         self.assertFalse(calibration_reference(self.cells('2026-11-12'),'2026-11-12T15:00:10+00:00',closes)['available'])
     def test_calendar_weekend_and_missing_settlement(self):
